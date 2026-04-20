@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Perfectly Honest Game of Guessing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f12;
+      --surface: #1a1a22;
+      --surface2: #242430;
+      --border: rgba(255,255,255,0.08);
+      --text: #e8e4dc;
+      --muted: #7a7580;
+      --accent: #c9993a;
+      --hint-bg: #1e1e28;
+      --up-color: #4a9e6e;
+      --down-color: #c0574a;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 80px;
+    }
+
+    .title-wrap {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 560px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat { text-align: center; }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .round-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .round-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .prompt {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #0f0f12;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    button:hover { opacity: 0.88; }
+    button:active { transform: scale(0.97); }
+
+    .hint-box {
+      background: var(--hint-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .hint-box.visible { display: block; animation: fadeUp 0.3s ease both; }
+
+    .hint-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .result-msg {
+      text-align: center;
+      padding: 24px 0 8px;
+      display: none;
+    }
+
+    .result-msg.visible { display: block; animation: fadeUp 0.4s ease both; }
+
+    .result-emoji { font-size: 2.5rem; margin-bottom: 10px; }
+
+    .result-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .result-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .new-round-btn {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 10px 24px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .new-round-btn:hover { background: var(--accent); color: #0f0f12; }
+
+    .guesses-wrap {
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: none;
+    }
+
+    .guesses-wrap.visible { display: block; }
+
+    .guesses-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .guesses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guess-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fadeUp 0.25s ease both;
+    }
+
+    .guess-num {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      color: var(--text);
+      min-width: 70px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .guess-arrow {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .guess-arrow.up { color: var(--up-color); }
+    .guess-arrow.down { color: var(--down-color); }
+    .guess-arrow.correct { color: var(--accent); }
+
+    .range-display {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: -16px;
+      margin-bottom: 20px;
+    }
+
+    .reveal-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      font-style: italic;
+      display: none;
+    }
+
+    .reveal-note.visible { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake { animation: shake 0.35s ease; }
+  </style>
+</head>
+<body>
+
+  <div class="title-wrap">
+    <h1>A Perfectly Honest Game of Guessing</h1>
+    <div class="subtitle">or is it?</div>
+  </div>
+
+  <div class="card">
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num" id="stat-round">1</div>
+        <div class="stat-label">Round</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-guesses">0</div>
+        <div class="stat-label">Guesses</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-wins">0</div>
+        <div class="stat-label">Wins</div>
+      </div>
+    </div>
+
+    <div class="round-badge">
+      <span class="round-dot"></span>
+      <span id="round-label">Round in progress</span>
+    </div>
+
+    <div class="prompt">Pick a number between negative one thousand and positive one thousand.</div>
+
+    <div class="input-row">
+      <input type="number" id="guess-input" placeholder="Your guess..." min="-1000" max="1000" />
+      <button id="guess-btn" onclick="submitGuess()">Guess</button>
+    </div>
+
+    <div class="range-display">
+      <span>-1,000</span>
+      <span>+1,000</span>
+    </div>
+
+    <div class="hint-box" id="hint-box">
+      <div class="hint-label">Hint</div>
+      <div id="hint-text"></div>
+    </div>
+
+    <div class="result-msg" id="result-msg">
+      <div class="result-emoji">🎉</div>
+      <div class="result-text" id="result-text">You got it!</div>
+      <div class="result-sub" id="result-sub"></div>
+      <button class="new-round-btn" onclick="newRound()">Play next round</button>
+    </div>
+
+    <div class="reveal-note" id="reveal-note"></div>
+
+    <div class="guesses-wrap" id="guesses-wrap">
+      <div class="guesses-label">Previous guesses</div>
+      <div class="guesses-list" id="guesses-list"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const MIN = -1000, MAX = 1000;
+    let secretNumber, isLyingRound, guessCount, wins, roundNum, guessHistory, gameOver;
+    wins = 0; roundNum = 1;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) { return arr[randInt(0, arr.length - 1)]; }
+
+    function isPrime(n) {
+      if (n < 2) return false;
+      for (let i = 2; i <= Math.sqrt(n); i++) if (n % i === 0) return false;
+      return true;
+    }
+
+    // ── HONEST DIRECTIONAL ────────────────────────────────────────
+    function honestDir(diff, tooLow) {
+      if (tooLow) {
+        if (diff > 700) return pick(["Way too low!", "Not even close — go much higher.", "Miles away. Think bigger.", "You're way off — aim much higher.", "Not a chance. Way too low."]);
+        if (diff > 300) return pick(["Too low!", "Higher!", "Nope, think higher.", "You'll need to go up quite a bit.", "Definitely too low.", "Up, up, up!"]);
+        if (diff > 100) return pick(["A little low.", "Getting warmer — try a bit higher.", "You're below it. Creep up.", "Close-ish, but too low.", "Heading in the right direction, but not quite."]);
+        if (diff > 30)  return pick(["Very close, but too low.", "Almost! Go up just a touch.", "You're nearly there — a little higher.", "So close! Bump it up.", "Warm! A bit higher."]);
+        return pick(["Extremely close — just a hair higher!", "Burning hot! Tiny bit higher.", "You're right on the doorstep — nudge up.", "Almost, almost! A smidge higher.", "Scorching! Just a tiny bit more."]);
+      } else {
+        if (diff > 700) return pick(["Way too high!", "Not even close — go much lower.", "Miles away. Think smaller.", "You're way off — aim much lower.", "Not a chance. Way too high."]);
+        if (diff > 300) return pick(["Too high!", "Lower!", "Nope, think lower.", "You'll need to go down quite a bit.", "Definitely too high.", "Down, down, down!"]);
+        if (diff > 100) return pick(["A little high.", "Getting warmer — try a bit lower.", "You're above it. Creep down.", "Close-ish, but too high.", "Heading the right way, but not there yet."]);
+        if (diff > 30)  return pick(["Very close, but too high.", "Almost! Go down just a touch.", "You're nearly there — a little lower.", "So close! Bring it down.", "Warm! A bit lower."]);
+        return pick(["Extremely close — just a hair lower!", "Burning hot! Tiny bit lower.", "You're right on the doorstep — nudge down.", "Almost, almost! A smidge lower.", "Scorching! Just a tiny bit less."]);
+      }
+    }
+
+    // ── HONEST BONUS ──────────────────────────────────────────────
+    function honestBonus() {
+      const n = secretNumber, abs = Math.abs(n);
+      const opts = [
+        () => "The number is " + (n % 2 === 0 ? "even." : "odd."),
+        () => "The number is " + (n >= 0 ? "positive." : "negative."),
+        () => "It " + (n % 3 === 0 ? "is" : "is not") + " divisible by 3.",
+        () => "It " + (n % 5 === 0 ? "is" : "is not") + " divisible by 5.",
+        () => "It " + (n % 10 === 0 ? "is" : "is not") + " a multiple of 10.",
+        () => "Ignoring sign, it has " + String(abs).length + " digit" + (String(abs).length === 1 ? "." : "s."),
+        () => "Its absolute value " + (Number.isInteger(Math.sqrt(abs)) ? "is" : "is not") + " a perfect square.",
+        () => "Its absolute value " + (isPrime(abs) ? "is" : "is not") + " a prime number.",
+        () => "The sum of its digits (ignoring sign) is " + String(abs).split('').reduce((a,d)=>a+parseInt(d),0) + ".",
+        () => abs > 500 ? "Its absolute value is greater than 500." : "Its absolute value is 500 or less.",
+        () => n > 0 && n < 100 ? "It's a two-digit positive number or less." : abs >= 100 ? "Its absolute value is at least 100." : "It's a two-digit number or less (absolute value).",
+        () => "It " + (n % 7 === 0 ? "is" : "is not") + " divisible by 7.",
+        () => "It " + (n % 4 === 0 ? "is" : "is not") + " divisible by 4.",
+        () => n > 0 ? "It's on the positive side of the number line." : n < 0 ? "It's on the negative side of the number line." : "It is exactly zero.",
+        () => { const d = parseInt(String(abs).slice(-1)); return "Its last digit is " + d + "."; },
+        () => { const d = parseInt(String(abs)[0]); return "Its first digit (ignoring sign) is " + d + "."; },
+      ];
+      return pick(opts)();
+    }
+
+    // ── LYING BONUS ───────────────────────────────────────────────
+    function lyingBonus() {
+      const n = secretNumber, abs = Math.abs(n);
+      const opts = [
+        () => "The number is " + (n % 2 === 0 ? "odd." : "even."),
+        () => "The number is " + (n >= 0 ? "negative." : "positive."),
+        () => "It " + (n % 3 !== 0 ? "is" : "is not") + " divisible by 3.",
+        () => "It " + (n % 5 !== 0 ? "is" : "is not") + " divisible by 5.",
+        () => "It " + (n % 10 !== 0 ? "is" : "is not") + " a multiple of 10.",
+        () => { const fake = String(abs).length === 1 ? 2 : String(abs).length - 1; return "Ignoring sign, it has " + fake + " digit" + (fake === 1 ? "." : "s."); },
+        () => "Its absolute value " + (Number.isInteger(Math.sqrt(abs)) ? "is not" : "is") + " a perfect square.",
+        () => "Its absolute value " + (isPrime(abs) ? "is not" : "is") + " a prime number.",
+        () => { const real = String(abs).split('').reduce((a,d)=>a+parseInt(d),0); return "The sum of its digits is " + ((real + randInt(1,6)) % 30 || 1) + "."; },
+        () => abs > 500 ? "Its absolute value is 500 or less." : "Its absolute value is greater than 500.",
+        () => n > 0 ? "It's on the negative side of the number line." : "It's on the positive side of the number line.",
+        () => "It " + (n % 7 !== 0 ? "is" : "is not") + " divisible by 7.",
+        () => "It " + (n % 4 !== 0 ? "is" : "is not") + " divisible by 4.",
+        () => { const real = parseInt(String(abs).slice(-1)); const fake = (real + randInt(1,5)) % 10; return "Its last digit is " + fake + "."; },
+        () => { const real = parseInt(String(abs)[0]); const fake = real === 9 ? 1 : real + randInt(1,3); return "Its first digit (ignoring sign) is " + fake + "."; },
+        () => "The number is " + (n % 2 === 0 ? "not divisible by 2." : "divisible by 2."),
+      ];
+      return pick(opts)();
+    }
+
+    // ── BUILD HINTS ───────────────────────────────────────────────
+    function getHint(guess) {
+      const diff = Math.abs(secretNumber - guess);
+      const tooLow = guess < secretNumber;
+      if (isLyingRound) {
+        return honestDir(diff, !tooLow) + " " + lyingBonus();
+      } else {
+        return honestDir(diff, tooLow) + " " + honestBonus();
+      }
+    }
+
+    // ── SUBMIT ────────────────────────────────────────────────────
+    function submitGuess() {
+      if (gameOver) return;
+      const input = document.getElementById('guess-input');
+      const raw = input.value.trim();
+      if (raw === '') { shakeInput(); return; }
+      const guess = parseInt(raw, 10);
+      if (isNaN(guess) || guess < MIN || guess > MAX) {
+        showHint("Please enter a whole number between -1,000 and 1,000.");
+        shakeInput(); return;
+      }
+
+      guessCount++;
+      document.getElementById('stat-guesses').textContent = guessCount;
+
+      if (guess === secretNumber) {
+        guessHistory.push({ value: guess, claimedDir: 'correct' });
+        updateGuessList();
+        wins++;
+        gameOver = true;
+        document.getElementById('guess-input').disabled = true;
+        document.getElementById('guess-btn').disabled = true;
+        document.getElementById('hint-box').classList.remove('visible');
+        document.getElementById('result-text').textContent = 'You got it!';
+        document.getElementById('result-sub').textContent =
+          'The number was ' + secretNumber.toLocaleString() + '. You guessed it in ' + guessCount + ' attempt' + (guessCount === 1 ? '' : 's') + '.';
+        document.getElementById('result-msg').classList.add('visible');
+        const note = document.getElementById('reveal-note');
+        note.textContent = isLyingRound
+          ? '😈 By the way — that was a lying round. Every hint I gave you was false.'
+          : '😇 That was an honest round. All my hints were true.';
+        note.classList.add('visible');
+        document.getElementById('stat-wins').textContent = wins;
+        return;
+      }
+
+      // Arrow direction = what the hint claims
+      // Honest: guess too low → arrow up. Lying: guess too low → arrow down.
+      const trulyTooLow = guess < secretNumber;
+      const claimedDir = isLyingRound
+        ? (trulyTooLow ? 'down' : 'up')
+        : (trulyTooLow ? 'up' : 'down');
+
+      guessHistory.push({ value: guess, claimedDir });
+      updateGuessList();
+
+      showHint(getHint(guess));
+      input.value = '';
+      input.focus();
+    }
+
+    function showHint(msg) {
+      const box = document.getElementById('hint-box');
+      document.getElementById('hint-text').textContent = msg;
+      box.classList.remove('visible');
+      void box.offsetWidth;
+      box.classList.add('visible');
+    }
+
+    function shakeInput() {
+      const el = document.getElementById('guess-input');
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    }
+
+    const arrowUp = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 11V3M7 3L3 7M7 3L11 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const arrowDown = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3V11M7 11L3 7M7 11L11 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    function updateGuessList() {
+      const wrap = document.getElementById('guesses-wrap');
+      const list = document.getElementById('guesses-list');
+      wrap.classList.add('visible');
+      list.innerHTML = guessHistory.map(g => {
+        if (g.claimedDir === 'correct') {
+          return '<div class="guess-row"><span class="guess-num">' + g.value.toLocaleString() + '</span><span class="guess-arrow correct">&#10003; Correct!</span></div>';
+        }
+        const isUp = g.claimedDir === 'up';
+        return '<div class="guess-row"><span class="guess-num">' + g.value.toLocaleString() + '</span><span class="guess-arrow ' + g.claimedDir + '">' + (isUp ? arrowUp : arrowDown) + ' ' + (isUp ? 'Go higher' : 'Go lower') + '</span></div>';
+      }).join('');
+    }
+
+    function initRound() {
+      secretNumber = randInt(MIN, MAX);
+      isLyingRound = Math.random() < 0.5;
+      guessCount = 0;
+      guessHistory = [];
+      gameOver = false;
+      document.getElementById('guess-input').value = '';
+      document.getElementById('hint-box').classList.remove('visible');
+      document.getElementById('result-msg').classList.remove('visible');
+      document.getElementById('guesses-wrap').classList.remove('visible');
+      document.getElementById('reveal-note').classList.remove('visible');
+      document.getElementById('guesses-list').innerHTML = '';
+      document.getElementById('stat-guesses').textContent = '0';
+      document.getElementById('stat-round').textContent = roundNum;
+      document.getElementById('stat-wins').textContent = wins;
+      document.getElementById('round-label').textContent = 'Round ' + roundNum + ' in progress';
+      document.getElementById('guess-input').disabled = false;
+      document.getElementById('guess-btn').disabled = false;
+      document.getElementById('guess-input').focus();
+    }
+
+    function newRound() { roundNum++; initRound(); }
+
+    document.getElementById('guess-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitGuess();
+    });
+
+    initRound();
+  </script>
+
+
+<a href="index.html">CLICK ME TO LEARN MORE ABOUT THE CREATOR OF THIS SITE</a>
+
+</body>
+</html>
+

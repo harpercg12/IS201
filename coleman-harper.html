@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coleman Harper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a1410;
+      --paper: #f5f0e8;
+      --rust: #b5451b;
+      --gold: #c9993a;
+      --muted: #7a6f63;
+      --rule: #d4c9b5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* Grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ── HEADER ── */
+    header {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 72px 40px 48px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      border-bottom: 2px solid var(--ink);
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .name em {
+      display: block;
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .contact {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    .contact a {
+      color: var(--rust);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .contact a:hover { border-color: var(--rust); }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 40px 80px;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 0 56px;
+    }
+
+    /* ── SECTION SHARED ── */
+    section {
+      padding: 44px 0 0;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    section:nth-child(1) { animation-delay: 0.1s; }
+    section:nth-child(2) { animation-delay: 0.2s; }
+    section:nth-child(3) { animation-delay: 0.3s; }
+    section:nth-child(4) { animation-delay: 0.4s; }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    /* ── SUMMARY ── */
+    .summary p {
+      font-size: 1.05rem;
+      color: var(--ink);
+      max-width: 56ch;
+    }
+
+    /* ── EXPERIENCE ENTRY ── */
+    .entry {
+      margin-bottom: 36px;
+      position: relative;
+      padding-left: 18px;
+      border-left: 2px solid var(--rule);
+      transition: border-color 0.2s;
+    }
+
+    .entry:hover { border-color: var(--rust); }
+
+    .entry-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .entry-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .entry-meta span { display: flex; align-items: center; gap: 4px; }
+
+    .entry ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .entry ul li {
+      font-size: 0.875rem;
+      padding: 5px 0;
+      padding-left: 16px;
+      position: relative;
+      color: #3a3028;
+    }
+
+    .entry ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: 0.75rem;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      border-left: 1px solid var(--rule);
+      padding-left: 36px;
+    }
+
+    .sidebar section { padding-top: 44px; }
+
+    /* ── SKILLS ── */
+    .skill-group { margin-bottom: 22px; }
+
+    .skill-group-name {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+
+    .tag:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    /* ── EDUCATION ── */
+    .edu-school {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .edu-degree {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .edu-details {
+      list-style: none;
+    }
+
+    .edu-details li {
+      font-size: 0.8rem;
+      padding: 4px 0;
+      color: #3a3028;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .edu-details li::before {
+      content: '·';
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    /* ── STAT CALLOUTS ── */
+    .stats {
+      display: flex;
+      gap: 24px;
+      margin: 24px 0 0;
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .stat {
+      flex: 1;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--rust);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 40px;
+      border-top: 1px solid var(--rule);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 680px) {
+      header {
+        grid-template-columns: 1fr;
+        padding: 48px 24px 32px;
+      }
+      .contact { text-align: left; }
+      main {
+        grid-template-columns: 1fr;
+        padding: 0 24px 60px;
+      }
+      .sidebar {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--rule);
+        padding-top: 0;
+      }
+      footer { padding: 20px 24px; flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="name">Coleman <em>Harper</em></div>
+    </div>
+    <div class="contact">
+      <div><a href="tel:8013105146">801-310-5146</a></div>
+      <div><a href="mailto:cgharp03@byu.edu">cgharp03@byu.edu</a></div>
+      <div>Provo, Utah</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+
+      <section class="summary">
+        <div class="section-label">About</div>
+        <p>High-achieving Philosophy student with a 4.0 GPA, background in leadership, and a passion for nuance and deep-seated curiosity. Proven track record in organizational oversight — coordinating training and performance metrics for over 100 people while serving a two-year service mission in Korea. Passionate about applying logic, ethical frameworks, and data analysis to solve complex challenges in housing instability and systemic inequality.</p>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-num">4.0</div>
+            <div class="stat-label">GPA</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">100+</div>
+            <div class="stat-label">People Led</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">2</div>
+            <div class="stat-label">Years Service</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-label">Leadership Experience</div>
+
+        <div class="entry">
+          <div class="entry-title">Service Mission</div>
+          <div class="entry-meta">
+            <span>📍 South Korea</span>
+            <span>🗓 Oct 2023 – Oct 2025</span>
+          </div>
+          <ul>
+            <li><strong>Executive Collaboration:</strong> Collaborated with executive leadership to analyze performance metrics for 100+ personnel; designed and implemented mission-wide training initiatives based on data trends.</li>
+            <li><strong>Bilingual Outreach:</strong> Achieved fluency in Korean via self-directed study; designed and facilitated free English conversation programs for the local community.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-label">Community Impact</div>
+
+        <div class="entry">
+          <div class="entry-title">Warming Center &amp; Food Bank Volunteer</div>
+          <div class="entry-meta">
+            <span>📍 Utah Food Bank, Springville, UT</span>
+            <span>🗓 Feb 2026 – Present</span>
+          </div>
+          <ul>
+            <li><strong>Homeless Advocacy:</strong> Provided immediate assistance and resource navigation for unhoused residents during winter, maintaining a dignified environment for guests in crisis.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-title">Youth Theater Outreach</div>
+          <div class="entry-meta">
+            <span>📍 Brigham Young University, Utah</span>
+            <span>🗓 Jan 2023 – Apr 2023</span>
+          </div>
+          <ul>
+            <li><strong>Program Delivery:</strong> Toured 10+ regional schools delivering educational performances and interactive workshops for groups of 15–50 students across diverse youth demographics.</li>
+          </ul>
+        </div>
+      </section>
+
+    </div><!-- /left-col -->
+
+    <!-- RIGHT COLUMN (SIDEBAR) -->
+    <div class="sidebar">
+
+      <section>
+        <div class="section-label">Education</div>
+        <div class="edu-school">Brigham Young University</div>
+        <div class="edu-degree">B.A. in Philosophy · Sophomore · GPA 4.0</div>
+        <ul class="edu-details">
+          <li>Econ Principles</li>
+          <li>Intro to Logic &amp; Critical Thinking</li>
+          <li>Spreadsheets &amp; Business Analysis</li>
+          <li>Intro to Information Systems</li>
+          <li><strong>Heritage Scholarship</strong> recipient</li>
+        </ul>
+      </section>
+
+      <section>
+        <div class="section-label">Research Interests</div>
+        <div class="skill-tags" style="flex-direction:column; gap:8px;">
+          <div class="tag" style="width:fit-content">Systemic Socioeconomic Barriers</div>
+          <div class="tag" style="width:fit-content">Cross-class Understanding</div>
+          <div class="tag" style="width:fit-content">Affordability Trends</div>
+          <div class="tag" style="width:fit-content">Poverty &amp; Mental Health</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-label">Skills</div>
+
+        <div class="skill-group">
+          <div class="skill-group-name">Analysis</div>
+          <div class="skill-tags">
+            <span class="tag">Excel &amp; VBA</span>
+            <span class="tag">Logic</span>
+            <span class="tag">Critical Analysis</span>
+          </div>
+        </div>
+
+        <div class="skill-group">
+          <div class="skill-group-name">Communication</div>
+          <div class="skill-tags">
+            <span class="tag">Public Speaking</span>
+            <span class="tag">Facilitation</span>
+            <span class="tag">Peer Mentorship</span>
+            <span class="tag">Theatre</span>
+          </div>
+        </div>
+
+        <div class="skill-group">
+          <div class="skill-group-name">Languages</div>
+          <div class="skill-tags">
+            <span class="tag">English (Native)</span>
+            <span class="tag">Korean (Adv. Low)</span>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /sidebar -->
+
+  </main>
+
+  <footer>
+    <span>Coleman Harper · Resume</span>
+    <span><a href="mailto:cgharp03@byu.edu" style="color:var(--rust); text-decoration:none;">cgharp03@byu.edu</a></span>
+  </footer>
+
+</body>
+</html>
